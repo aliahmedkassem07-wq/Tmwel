@@ -1,0 +1,26 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start Tamweel Server",
+            "type": "shell",
+            "command": "if (Test-Path 'C:\\Users\\Public\\TamweelRuntime\\php\\php.exe') { if (-not (Get-Process mariadbd -ErrorAction SilentlyContinue)) { Start-Process -WindowStyle Hidden -FilePath 'C:\\Users\\Public\\TamweelRuntime\\mariadb\\bin\\mariadbd.exe' -ArgumentList '--datadir=C:\\Users\\Public\\TamweelRuntime\\mariadb-data','--port=3306','--bind-address=127.0.0.1'; Start-Sleep -Seconds 2 }; Write-Host 'Tamweel PHP+MariaDB running at http://localhost:8080'; & 'C:\\Users\\Public\\TamweelRuntime\\php\\php.exe' -S 127.0.0.1:8080 } else { node server.js }",
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": [
+                    {
+                        "regexp": ".",
+                        "file": 1,
+                        "location": 2,
+                        "message": 3
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "Tamweel",
+                    "endsPattern": "8080"
+                }
+            }
+        }
+    ]
+}

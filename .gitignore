@@ -1,0 +1,15 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Runtime local data & user uploads (keep .htaccess and demo files)
+database/local_store.json
+uploads/requests/*
+uploads/kyc/*
+uploads/kyb/*
+!uploads/.htaccess
+!uploads/kyb/demo_*.pdf
+!uploads/requests/.gitkeep
+!uploads/kyc/.gitkeep

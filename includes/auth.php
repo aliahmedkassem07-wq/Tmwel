@@ -13,7 +13,8 @@ function start_secure_session(): void
         return;
     }
 
-    $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_strict_mode', '1');
 

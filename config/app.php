@@ -15,12 +15,12 @@ if (!defined('APP_NAME')) {
     define('DEFAULT_ANNUAL_RATE_PERCENT', 12.0);
     define('ANALYTICAL_DISCLAIMER', 'تنويه: جميع مؤشرات التحليل المالي والأقساط المتوقعة وتقييمات المخاطر هي مؤشرات استرشادية وتقديرية لدعم الدراسة فقط، ولا تُعد قرار تمويل رسميًا أو التزامًا تعاقديًا من جهة التمويل.');
 
-    // بيانات الاتصال الافتراضية بقاعدة البيانات (قابلة للتعديل عبر متغيرات البيئة)
-    define('DB_HOST', getenv('DB_HOST') ?: '127.0.0.1');
-    define('DB_PORT', getenv('DB_PORT') ?: '3306');
-    define('DB_NAME', getenv('DB_NAME') ?: 'tamweel_analytics');
-    define('DB_USER', getenv('DB_USER') ?: 'root');
-    define('DB_PASS', getenv('DB_PASS') ?: '');
+    // بيانات الاتصال الافتراضية بقاعدة البيانات (قابلة للتعديل عبر متغيرات البيئة أو Railway MYSQL*)
+    define('DB_HOST', getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: '127.0.0.1'));
+    define('DB_PORT', getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306'));
+    define('DB_NAME', getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'tamweel_analytics'));
+    define('DB_USER', getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root'));
+    define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : (getenv('MYSQLPASSWORD') !== false ? getenv('MYSQLPASSWORD') : ''));
     define('DB_CHARSET', 'utf8mb4');
 }
 

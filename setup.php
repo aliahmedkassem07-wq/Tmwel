@@ -15,18 +15,38 @@ $error = null;
 
 function run_database_setup(): array
 {
-    $serverPdo = get_server_pdo();
+    $dbName = str_replace('`', '', DB_NAME);
+    try {
+        $serverPdo = get_server_pdo();
+        $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    } catch (Throwable $e) {
+        // في الاستضافات المشتركة أو السحابية قد تكون القاعدة منشأة مسبقًا دون صلاحية CREATE DATABASE
+    }
+
+    $pdo = get_db();
 
     $schemaSql = file_get_contents(__DIR__ . '/database/schema.sql');
     if ($schemaSql === false) {
         throw new RuntimeException('تعذر قراءة ملف database/schema.sql');
     }
+    // إزالة أوامر CREATE DATABASE و USE الثابتة للعمل على أي اسم قاعدة بيانات في الاستضافة السحابية
+    $schemaSql = preg_replace('/CREATE\s+DATABASE\s+IF\s+NOT\s+EXISTS\b[\s\S]*?;/i', '', $schemaSql) ?? $schemaSql;
+    $schemaSql = preg_replace('/USE\s+`[^`]+`\s*;/i', '', $schemaSql) ?? $schemaSql;
 
-    // إعادة إنشاء القاعدة لضمان تطبيق أي تحديثات على بنية الجداول عند إعادة التهيئة
-    $serverPdo->exec('DROP DATABASE IF EXISTS `' . str_replace('`', '', DB_NAME) . '`');
-    $serverPdo->exec($schemaSql);
+    // إسقاط الجداول بأمان لإعادة التهيئة النظيفة دون الحاجة لصلاحية DROP DATABASE
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+    foreach ([
+        'request_comments', 'loan_repayments', 'project_legal_docs', 'customer_kyc',
+        'password_resets', 'contact_messages', 'revenues', 'request_attachments',
+        'notifications', 'activity_logs', 'financing_decisions', 'expenses',
+        'financial_analyses', 'funding_requests', 'projects', 'users', 'financing_entities',
+    ] as $tbl) {
+        $pdo->exec("DROP TABLE IF EXISTS `{$tbl}`");
+    }
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 
-    $pdo = get_db();
+    $pdo->exec($schemaSql);
+
     $seedSql = file_get_contents(__DIR__ . '/database/seed.sql');
     if ($seedSql === false) {
         throw new RuntimeException('تعذر قراءة ملف database/seed.sql');
@@ -128,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="auth-card" style="max-width:650px;width:100%;border-radius:18px;">
         <h1 style="color:var(--navy-900);margin-bottom:8px;">تهيئة قاعدة البيانات والبيانات التجريبية</h1>
         <p style="color:var(--text-secondary);margin-bottom:18px;">
-            تقوم هذه الأداة بإنشاء قاعدة البيانات <code><?= e(DB_NAME) ?></code> وتنفيذ الجداول الثمانية وتوليد كلمات المرور المشفرة عبر <code>password_hash()</code>.
+            تقوم هذه الأداة بإنشاء الجداول السبعة عشر في قاعدة البيانات <code><?= e(DB_NAME) ?></code> وتوليد كلمات المرور المشفرة عبر <code>password_hash()</code>.
         </p>
 
         <?php if ($message): ?>
